@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>找出不同颜色🌈</title>
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f7ff, #e8f0ff);
+            color: #223046;
+            overflow: hidden;
+        }
+
+        .home-screen {
+            width: min(92vw, 760px);
+            background: linear-gradient(145deg, #ffffff, #f2f6ff);
+            border: 4px solid #2f3e56;
+            box-shadow: 0 18px 45px rgba(28, 43, 71, 0.16);
+            border-radius: 24px;
+            padding: 34px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .home-screen::before {
+            content: '';
+            position: absolute;
+            inset: 12px;
+            border: 2px dashed rgba(47, 62, 86, 0.25);
+            border-radius: 18px;
+            pointer-events: none;
+        }
+
+        .home-screen.hidden,
+        .game-card.hidden {
+            display: none;
+        }
+
+        .home-kicker {
+            margin: 0 0 8px;
+            font-size: 0.95rem;
+            letter-spacing: 0.2em;
+            color: #6b7a9c;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .pixel-title {
+            margin: 0 0 10px;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(2rem, 4vw, 3rem);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #223046;
+            text-shadow: 3px 3px 0 #cfe0ff;
+        }
+
+        .home-subtitle {
+            margin: 0 auto 20px;
+            max-width: 460px;
+            color: #5b6472;
+            font-size: 1rem;
+        }
+
+        .home-screen .start-btn span:last-child {
+            font-size: 1rem;
+        }
+
+        .start-btn {
+            border: 3px solid #2f3e56;
+            background: #ffe26b;
+            color: #21324b;
+            padding: 14px 22px;
+            border-radius: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 6px 6px 0 #2f3e56;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .start-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0 #2f3e56;
+        }
+
+        .pixel-cat {
+            width: 48px;
+            height: 40px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .pixel-cat svg {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        .game-card {
+            width: min(92vw, 700px);
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(34, 48, 70, 0.15);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .game-card > * {
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.8rem;
+        }
+
+        p {
+            margin: 0;
+            line-height: 1.6;
+            color: #5b6472;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0 12px;
+            flex-wrap: wrap;
+        }
+
+        .hud span {
+            font-weight: 600;
+            color: #2f3e56;
+            margin: 0 0.75rem;
+        }
+
+        .hud .stat-text {
+            letter-spacing: 0.08em;
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button.reset-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 16px;
+            background: #4f7cff;
+            color: white;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        button.reset-btn:hover {
+            background: #3a64d8;
+            transform: translateY(-1px);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+            width: min(88vw, 560px);
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+        }
+
+        .cell {
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            padding: 0;
+        }
+
+        .cell:hover {
+            transform: scale(1.03);
+        }
+
+        .cell:disabled {
+            cursor: default;
+            transform: none;
+        }
+
+        .cell.wrong {
+            box-shadow: inset 0 0 0 3px rgba(255, 95, 95, 0.8);
+        }
+
+        .cell.correct {
+            box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+        }
+
+        .status {
+            margin-top: 14px;
+            font-weight: 600;
+            color: #31415a;
+            min-height: 1.5em;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
+            padding: 24px 28px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-box h2 {
+            margin: 0 0 10px;
+            font-size: 1.35rem;
+            color: #223046;
+        }
+
+        .modal-box p {
+            margin: 0 0 16px;
+            color: #4f5d6d;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-actions .reset-btn.secondary {
+            background: #6c7a89;
+        }
+
+        .modal-actions .reset-btn.secondary:hover {
+            background: #556372;
+        }
+
+        .instruction-modal .modal-box {
+            max-width: 420px;
+        }
+    </style>
+</head>
+<body>
+    <div id="homeScreen" class="home-screen">
+        <p class="home-kicker">色彩尋踪</p>
+        <h1 class="pixel-title">找出不同颜色</h1>
+        <p class="home-subtitle">揉揉眼睛，准备好去寻找那唯一的不同色彩吧！</p>
+        <button id="startGameBtn" class="start-btn" type="button">🗣️ 开始挑战！</button>
+    </div>
+
+    <div id="gameCard" class="game-card hidden">
+        <h1>欢迎来到色彩世界🌈！</h1>
+        <p>先试玩三局，让我看看你的实力吧😏</p>
+
+        <div class="hud">
+            <span id="sectionInfo" class="stat-text">關卡：1 / 15</span>
+            <span id="attempts" class="stat-text">嘗試次數：0</span>
+            <div class="hud-actions">
+                <button id="resetBtn" class="reset-btn" type="button">重新開始</button>
+                <button id="homeBtn" class="reset-btn secondary" type="button">回到主界面</button>
+            </div>
+        </div>
+
+        <div id="board" class="board" aria-label="色塊遊戲版圖"></div>
+        <p id="status" class="status">開始挑戰吧！</p>
+    </div>
+
+    <div id="instructionModal" class="modal-overlay instruction-modal" aria-live="polite">
+        <div class="modal-box">
+            <h2>🎮 试玩说明</h2>
+            <p id="instructionText">观察每一格的颜色，点击唯一不一样的那个方格。</p>
+            <button id="confirmPracticeBtn" class="reset-btn" type="button">我明白了🫡</button>
+        </div>
+    </div>
+
+    <div id="practiceResultModal" class="modal-overlay hidden" aria-live="polite">
+        <div class="modal-box">
+            <h2 id="practiceResultTitle">🎓</h2>
+            <p id="practiceResultMessage">準備好了嗎？</p>
+            <div class="modal-actions">
+                <button id="practiceRetryBtn" class="reset-btn" type="button">再试玩一次</button>
+                <button id="startOfficialBtn" class="reset-btn secondary" type="button">开始正式游戏！</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultModal" class="modal-overlay hidden" aria-live="polite">
+        <div class="modal-box">
+            <h2 id="resultTitle">🎉</h2>
+            <p id="resultMessage">準備好了嗎？</p>
+            <div class="modal-actions">
+                <button id="exitBtn" class="reset-btn secondary" type="button">退出游戏😭</button>
+                <button id="retryBtn" class="reset-btn" type="button">再玩一次😈</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const boardEl = document.getElementById('board');
+        const gameCard = document.getElementById('gameCard');
+        const homeScreen = document.getElementById('homeScreen');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const attemptsEl = document.getElementById('attempts');
+        const sectionInfoEl = document.getElementById('sectionInfo');
+        const statusEl = document.getElementById('status');
+        const resetBtn = document.getElementById('resetBtn');
+        const homeBtn = document.getElementById('homeBtn');
+        const instructionModal = document.getElementById('instructionModal');
+        const instructionTextEl = document.getElementById('instructionText');
+        const confirmPracticeBtn = document.getElementById('confirmPracticeBtn');
+        const practiceResultModal = document.getElementById('practiceResultModal');
+        const practiceResultTitleEl = document.getElementById('practiceResultTitle');
+        const practiceResultMessageEl = document.getElementById('practiceResultMessage');
+        const practiceRetryBtn = document.getElementById('practiceRetryBtn');
+        const resultModal = document.getElementById('resultModal');
+        const resultTitleEl = document.getElementById('resultTitle');
+        const resultMessageEl = document.getElementById('resultMessage');
+        const exitBtn = document.getElementById('exitBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const startOfficialBtn = document.getElementById('startOfficialBtn');
+
+        const totalSections = 15;
+        const totalPracticeRounds = 3;
+        const maxMistakes = 10;
+        let specialIndex = 0;
+        let mistakes = 0;
+        let solved = false;
+        let failed = false;
+        let currentSection = 1;
+        let gameMode = 'home';
+        let practiceRound = 0;
+
+        function showHomeScreen() {
+            gameMode = 'home';
+            homeScreen.classList.remove('hidden');
+            gameCard.classList.add('hidden');
+            instructionModal.classList.add('hidden');
+            practiceResultModal.classList.add('hidden');
+            resultModal.classList.add('hidden');
+            boardEl.innerHTML = '';
+            sectionInfoEl.textContent = '關卡：1 / 15';
+            attemptsEl.textContent = '嘗試次數：0';
+            statusEl.textContent = '開始挑戰吧！';
+            resetBtn.textContent = '重新開始';
+            solved = false;
+            failed = false;
+            mistakes = 0;
+            currentSection = 1;
+            practiceRound = 0;
+        }
+
+        function showGameScreen() {
+            homeScreen.classList.add('hidden');
+            gameCard.classList.remove('hidden');
+        }
+
+        function createColor(baseHue, baseSat, baseLight, offsetHue = 0, offsetSat = 0, offsetLight = 0) {
+            return {
+                hue: (baseHue + offsetHue + 360) % 360,
+                sat: Math.max(20, Math.min(90, baseSat + offsetSat)),
+                light: Math.max(20, Math.min(85, baseLight + offsetLight))
+            };
+        }
+
+        function colorToString(color) {
+            return `hsl(${color.hue}, ${color.sat}%, ${color.light}%)`;
+        }
+
+        function randomBaseColor() {
+            return {
+                hue: Math.floor(Math.random() * 360),
+                sat: 50 + Math.floor(Math.random() * 20),
+                light: 45 + Math.floor(Math.random() * 15)
+            };
+        }
+
+        function renderBoard(size, totalCells, base, special) {
+            boardEl.innerHTML = '';
+            boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+            for (let i = 0; i < totalCells; i += 1) {
+                const cell = document.createElement('button');
+                cell.className = 'cell';
+                cell.type = 'button';
+                cell.style.backgroundColor = colorToString(i === specialIndex ? special : base);
+                cell.addEventListener('click', () => handleCellClick(i));
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function startPracticeRound(roundNumber = 1) {
+            showGameScreen();
+            gameMode = 'practice';
+            practiceRound = roundNumber;
+            solved = false;
+            failed = false;
+            practiceResultModal.classList.add('hidden');
+            resultModal.classList.add('hidden');
+
+            sectionInfoEl.textContent = `试玩回合：${practiceRound} / ${totalPracticeRounds}`;
+            attemptsEl.textContent = '试玩模式：不計失誤';
+            statusEl.textContent = `试玩 ${practiceRound}/3：先仔細觀察顏色差異，找到唯一不一樣的方格。`;
+            statusEl.style.textAlign = 'center';
+            resetBtn.textContent = '重新開始';
+
+            if (practiceRound === 1) {
+                instructionModal.classList.remove('hidden');
+                instructionTextEl.textContent = '试玩 1/3：先看清楚每一格的顏色，找到唯一不一樣的那一格。';
+                boardEl.innerHTML = '';
+            } else {
+                instructionModal.classList.add('hidden');
+                beginPracticeBoard();
+            }
+        }
+
+        function beginPracticeBoard() {
+            const size = practiceRound + 2;
+            const totalCells = size * size;
+            const base = randomBaseColor();
+            const special = createColor(base.hue, base.sat, base.light, 18, 2, 2);
+            specialIndex = Math.floor(Math.random() * totalCells);
+            instructionModal.classList.add('hidden');
+            renderBoard(size, totalCells, base, special);
+        }
+
+        function startOfficialGame(sectionNumber = 1) {
+            showGameScreen();
+            gameMode = 'official';
+            currentSection = sectionNumber;
+            const size = sectionNumber + 2;
+            const totalCells = size * size;
+            const base = randomBaseColor();
+            const contrastHue = Math.max(5, 13 - (sectionNumber - 1) * 0.8);
+            const special = createColor(base.hue, base.sat, base.light, contrastHue, 1, 1);
+            specialIndex = Math.floor(Math.random() * totalCells);
+            if (sectionNumber === 1) {
+                mistakes = 0;
+            }
+            solved = false;
+            failed = false;
+            instructionModal.classList.add('hidden');
+            practiceResultModal.classList.add('hidden');
+            resultModal.classList.add('hidden');
+
+            sectionInfoEl.textContent = `關卡：${currentSection} / ${totalSections}`;
+            attemptsEl.textContent = `失誤次數：${mistakes} / ${maxMistakes}`;
+            statusEl.textContent = currentSection === totalSections
+                ? '最後一關！每一個方格都很接近，請小心挑選。'
+                : '這一關會更大、更難，請在整場遊戲中保留 10 次失誤機會。';
+            resetBtn.textContent = '重新開始';
+            renderBoard(size, totalCells, base, special);
+        }
+
+        function showPracticeResult(title, message) {
+            practiceResultTitleEl.textContent = title;
+            practiceResultMessageEl.textContent = message;
+            practiceResultModal.classList.remove('hidden');
+            resultModal.classList.add('hidden');
+        }
+
+        function showResult(title, message) {
+            resultTitleEl.textContent = title;
+            resultMessageEl.textContent = message;
+            resultModal.classList.remove('hidden');
+            practiceResultModal.classList.add('hidden');
+        }
+
+        function handleCellClick(index) {
+            if (solved || failed) return;
+
+            const cells = boardEl.children;
+            if (index === specialIndex) {
+                solved = true;
+                const cellsArray = Array.from(cells);
+                cellsArray.forEach((cell, cellIndex) => {
+                    cell.disabled = true;
+                    if (cellIndex === specialIndex) {
+                        cell.classList.add('correct');
+                    }
+                });
+
+                if (gameMode === 'practice') {
+                    if (practiceRound < totalPracticeRounds) {
+                        statusEl.textContent = `试玩 ${practiceRound}/3 完成！接著進入第 ${practiceRound + 1} 次试玩。`;
+                        setTimeout(() => {
+                            startPracticeRound(practiceRound + 1);
+                        }, 900);
+                    } else {
+                        statusEl.textContent = '试玩结束！你已熟悉規則。';
+                        showPracticeResult('🎓 试玩结束', '你已完成 3 次试玩，想再练习一次，還是直接開始正式遊戲？');
+                    }
+                } else if (currentSection < totalSections) {
+                    statusEl.textContent = `第 ${currentSection} 關通過！自動進入第 ${currentSection + 1} 關。`;
+                    setTimeout(() => {
+                        startOfficialGame(currentSection + 1);
+                    }, 900);
+                } else {
+                    statusEl.textContent = `恭喜你！你已通過全部 ${totalSections} 關，挑戰成功。`;
+                    resetBtn.textContent = '再玩一次';
+                    showResult('🎉 太厲害了！', `你在整場遊戲中只用了 ${mistakes} 次失誤機會，成功找到所有不同顏色，真是色彩大師！✨`);
+                }
+            } else {
+                if (gameMode === 'practice') {
+                    statusEl.textContent = '這裡還不是，繼續觀察顏色差異。';
+                    cells[index].classList.add('wrong');
+                    setTimeout(() => {
+                        cells[index].classList.remove('wrong');
+                    }, 220);
+                } else {
+                    mistakes += 1;
+                    attemptsEl.textContent = `失誤次數：${mistakes} / ${maxMistakes}`;
+
+                    if (mistakes >= maxMistakes) {
+                        failed = true;
+                        statusEl.textContent = '你已用完 10 次失誤機會，挑戰失敗。請重新開始。';
+                        Array.from(cells).forEach((cell, cellIndex) => {
+                            cell.disabled = true;
+                            if (cellIndex === specialIndex) {
+                                cell.classList.add('correct');
+                            }
+                        });
+                        resetBtn.textContent = '重新開始';
+                        showResult('😵 挑戰失敗', '你的 10 次失誤機會用完了，眼睛再亮一點就能找到那個小差異了！💡');
+                    } else {
+                        statusEl.textContent = '不是這個，試試別的方格。';
+                        cells[index].classList.add('wrong');
+                        setTimeout(() => {
+                            cells[index].classList.remove('wrong');
+                        }, 220);
+                    }
+                }
+            }
+        }
+
+        resetBtn.addEventListener('click', () => startPracticeRound(1));
+        homeBtn.addEventListener('click', () => showHomeScreen());
+        practiceRetryBtn.addEventListener('click', () => startPracticeRound(1));
+        startOfficialBtn.addEventListener('click', () => startOfficialGame(1));
+        retryBtn.addEventListener('click', () => startOfficialGame(1));
+        exitBtn.addEventListener('click', () => showHomeScreen());
+        confirmPracticeBtn.addEventListener('click', beginPracticeBoard);
+        startGameBtn.addEventListener('click', () => startPracticeRound(1));
+        showHomeScreen();
+    </script>
+</body>
+</html>
