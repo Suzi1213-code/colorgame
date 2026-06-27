@@ -356,7 +356,7 @@
         const retryBtn = document.getElementById('retryBtn');
         const startOfficialBtn = document.getElementById('startOfficialBtn');
 
-        const totalSections = 15;
+        const totalSections = 12;
         const totalPracticeRounds = 3;
         const maxMistakes = 10;
         let specialIndex = 0;
@@ -375,7 +375,7 @@
             practiceResultModal.classList.add('hidden');
             resultModal.classList.add('hidden');
             boardEl.innerHTML = '';
-            sectionInfoEl.textContent = '關卡：1 / 15';
+            sectionInfoEl.textContent = '關卡：1 / 12';
             attemptsEl.textContent = '嘗試次數：0';
             statusEl.textContent = '開始挑戰吧！';
             resetBtn.textContent = '重新開始';
@@ -464,7 +464,7 @@
             showGameScreen();
             gameMode = 'official';
             currentSection = sectionNumber;
-            const size = sectionNumber + 2;
+            const size = sectionNumber + 1;
             const totalCells = size * size;
             const base = randomBaseColor();
             const contrastHue = Math.max(5, 13 - (sectionNumber - 1) * 0.8);
@@ -569,7 +569,7 @@
             }
         }
 
-        resetBtn.addEventListener('click', () => startPracticeRound(1));
+        resetBtn.addEventListener('click', () => startOfficialGame(1));
         homeBtn.addEventListener('click', () => showHomeScreen());
         practiceRetryBtn.addEventListener('click', () => startPracticeRound(1));
         startOfficialBtn.addEventListener('click', () => startOfficialGame(1));
